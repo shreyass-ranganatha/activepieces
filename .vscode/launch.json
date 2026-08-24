@@ -2,7 +2,7 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "backend",
+            "name": "backend (api)",
             "port": 9229,
             "request": "attach",
             "skipFiles": [
@@ -10,10 +10,30 @@
                 "**/node_modules/**"
             ],
             "type": "node",
-            "localRoot": "${workspaceFolder}/packages/server/api",
+            "localRoot": "${workspaceFolder}",
             "remoteRoot": "/usr/src/app",
             "restart": true,
             "autoAttachChildProcesses": false
+        },
+        {
+            "name": "backend (worker)",
+            "port": 9230,
+            "request": "attach",
+            "skipFiles": [
+                "<node_internals>/**",
+                "**/node_modules/**"
+            ],
+            "type": "node",
+            "localRoot": "${workspaceFolder}",
+            "remoteRoot": "/usr/src/app",
+            "restart": true,
+            "autoAttachChildProcesses": false
+        }
+    ],
+    "compounds": [
+        {
+            "name": "backend (api + worker)",
+            "configurations": ["backend (api)", "backend (worker)"]
         }
     ]
 }

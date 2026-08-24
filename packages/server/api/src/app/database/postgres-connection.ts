@@ -425,6 +425,8 @@ const getSslConfig = (): boolean | TlsOptions => {
     if (useSsl === 'true') {
         return {
             ca: system.get(AppSystemProp.POSTGRES_SSL_CA)?.replace(/\\n/g, '\n'),
+            cert: system.get(AppSystemProp.POSTGRES_SSL_CERT)?.replace(/\\n/g, '\n'),
+            key: system.get(AppSystemProp.POSTGRES_SSL_KEY)?.replace(/\\n/g, '\n'),
         }
     }
     return false

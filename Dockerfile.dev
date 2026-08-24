@@ -1,0 +1,61 @@
+# Dev image for Activepieces.
+#
+# Source is bind-mounted at runtime (see docker-compose.dev.yml) rather than COPY'd here, so
+# this image only bakes the OS toolchain + bun. That keeps native deps (isolated-vm, sqlite3)
+# compiling against the container's own linux/arch instead of whatever the host happens to be,
+# without needing to rebuild the image on every source change. `bun install` runs at container
+# start (npm run start -> tools/setup-dev.js), not at build time.
+FROM node:24.14.0-bullseye-slim
+
+ENV LANG=C.UTF-8 \
+    LC_ALL=C.UTF-8 \
+    REDISMS_VERSION=7.4.2
+
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+        openssh-client \
+        python3 \
+        g++ \
+        build-essential \
+        git \
+        poppler-utils \
+        poppler-data \
+        procps \
+        unzip \
+        curl \
+        ca-certificates \
+        iptables \
+        libcap2 && \
+    rm -rf /var/lib/apt/lists/*
+
+RUN export ARCH=$(uname -m) && \
+    if [ "$ARCH" = "x86_64" ]; then \
+      curl -fSL --retry 5 --retry-delay 2 https://github.com/oven-sh/bun/releases/download/bun-v1.3.1/bun-linux-x64-baseline.zip -o bun.zip; \
+    elif [ "$ARCH" = "aarch64" ]; then \
+      curl -fSL --retry 5 --retry-delay 2 https://github.com/oven-sh/bun/releases/download/bun-v1.3.1/bun-linux-aarch64.zip -o bun.zip; \
+    fi && \
+    unzip bun.zip && \
+    mv bun-*/bun /usr/local/bin/bun && \
+    chmod +x /usr/local/bin/bun && \
+    rm -rf bun.zip bun-* && \
+    bun --version
+
+RUN --mount=type=cache,target=/root/.npm \
+    npm install -g --no-fund --no-audit \
+    node-gyp \
+    npm@11.11.0 \
+    esbuild@0.25.0
+
+# WORKDIR matches .vscode/launch.json's "remoteRoot" and the prod Dockerfile's layout, so
+# source-map paths line up 1:1 when a debugger attaches from the host.
+WORKDIR /usr/src/app
+
+# 3000 api, 4200 web (vite). 9229/9230 are the api/worker `--inspect` ports wired up in
+# packages/server/{api,worker}/package.json's "serve" script — attach a debugger there
+# (see the "backend"/"worker" configs in .vscode/launch.json).
+EXPOSE 3000 4200 9229 9230
+
+# Override at `docker run`/`docker compose run` time for anything else, e.g.:
+#   npx turbo watch serve --filter=web --filter=api --filter=@activepieces/engine \
+#     --filter=worker --filter=@activepieces/piece-salesforce
+CMD ["npm", "run", "start"]

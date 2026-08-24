@@ -6,7 +6,7 @@
   "typings": "./dist/src/index.d.ts",
   "scripts": {
     "build": "tsc -p tsconfig.lib.json",
-    "serve": "cd ../../.. && npx tsx watch --tsconfig packages/server/worker/tsconfig.lib.json packages/server/worker/src/bootstrap.ts",
+    "serve": "cd ../../.. && npx tsx watch --inspect=0.0.0.0:9230 --tsconfig packages/server/worker/tsconfig.lib.json packages/server/worker/src/bootstrap.ts",
     "lint": "eslint 'src/**/*.ts'",
     "test": "vitest run"
   },

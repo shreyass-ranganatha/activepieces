@@ -112,6 +112,8 @@ const systemPropValidators: {
     [AppSystemProp.POSTGRES_PASSWORD]: stringValidator,
     [AppSystemProp.POSTGRES_PORT]: numberValidator,
     [AppSystemProp.POSTGRES_SSL_CA]: stringValidator,
+    [AppSystemProp.POSTGRES_SSL_CERT]: stringValidator,
+    [AppSystemProp.POSTGRES_SSL_KEY]: stringValidator,
     [AppSystemProp.POSTGRES_URL]: stringValidator,
     [AppSystemProp.POSTGRES_USERNAME]: stringValidator,
     [AppSystemProp.POSTGRES_USE_SSL]: booleanValidator,

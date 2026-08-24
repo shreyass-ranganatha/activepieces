@@ -1,4 +1,30 @@
 services:
+  # `.env.dev` defaults to AP_DB_TYPE=PGLITE / AP_QUEUE_MODE=MEMORY, so `app` runs standalone —
+  # `db`/`redis` below are only needed if you override those to point at real Postgres/Redis.
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    working_dir: /usr/src/app
+    volumes:
+      - .:/usr/src/app
+      # Bind-mounting the whole repo would otherwise hide any node_modules baked into the
+      # image; named volumes here keep the container's own (linux/arch-correct) install and
+      # bun cache instead of whatever the host has, and persist across container recreation.
+      - app_node_modules:/usr/src/app/node_modules
+      - app_bun_cache:/root/.bun/install/cache
+    ports:
+      - "4200:4200" # web (vite)
+      - "3000:3000" # api
+      - "127.0.0.1:9229:9229" # api --inspect, unauthenticated so keep it off the LAN
+      - "127.0.0.1:9230:9230" # worker --inspect
+    tty: true
+    stdin_open: true
+    # Default is `npm run start`. Override for anything else, e.g.:
+    #   docker compose -f docker-compose.dev.yml run --service-ports app \
+    #     npx turbo watch serve --filter=web --filter=api --filter=@activepieces/engine \
+    #     --filter=worker --filter=@activepieces/piece-salesforce
+
   db:
     image: postgres:14.4
     environment:
@@ -21,3 +47,5 @@ services:
 volumes:
   postgres_data:
   redis_data:
+  app_node_modules:
+  app_bun_cache:

@@ -163,7 +163,7 @@ export const setupApp = async (app: FastifyInstance): Promise<FastifyInstance> =
 
     await app.register(rateLimitModule)
     app.addHook('onResponse', async (request, reply) => {
-        // eslint-disable-next-line                                                                                                                                                                                                                     
+        // eslint-disable-next-line
         reply.header('x-request-id', request.id)
     })
     app.addHook('onRequest', async (request, reply) => {
@@ -382,9 +382,37 @@ export const setupApp = async (app: FastifyInstance): Promise<FastifyInstance> =
             resumePageHooks.set((log) => ({ getTheme: (params) => appearanceHelper.getTheme({ ...params, log }) }))
             break
         case ApEdition.COMMUNITY:
+            await app.register(adminPlatformModule)
+            await app.register(adminPlatformTemplatesCloudModule)
+            await app.register(appCredentialModule)
+            await app.register(connectionKeyModule)
             await app.register(platformProjectModule)
-            await app.register(communityPiecesModule)
+            await app.register(platformPlanModule)
+            await app.register(projectMemberModule)
+            await app.register(appSumoModule)
+            await app.register(signingKeyModule)
+            await app.register(authnSsoSamlModule)
+            await app.register(managedAuthnModule)
+            await app.register(oauthAppModule)
+            await app.register(platformPieceModule)
+            await app.register(pieceSetModule)
             await app.register(otpModule)
+            await app.register(enterpriseLocalAuthnModule)
+            await app.register(federatedAuthModule)
+            await app.register(apiKeyModule)
+            await app.register(gitRepoModule)
+            await app.register(auditEventModule)
+            await app.register(platformWebhooksModule)
+            await app.register(projectRoleModule)
+            await app.register(projectReleaseModule)
+            await app.register(projectReplaceModule)
+            await app.register(globalConnectionModule)
+            await app.register(secretManagersModule)
+            await app.register(scimModule)
+            await app.register(embedSubdomainModule)
+            await app.register(agentModule)
+            await app.register(agentEvalModule)
+            await app.register(aiToolConfigModule)
             break
     }
 
@@ -533,3 +561,4 @@ Redirect successful, this window should close now.
 </script>
 </body>
 </html>`
+
