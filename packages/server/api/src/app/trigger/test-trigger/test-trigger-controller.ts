@@ -36,7 +36,7 @@ const TestTriggerRequest = {
         body: TestTriggerRequestBody,
     },
     config: {
-        security: securityAccess.project([PrincipalType.USER], undefined, {
+        security: securityAccess.project([PrincipalType.USER, PrincipalType.SERVICE], undefined, {
             type: ProjectResourceType.BODY,
         }),
     },
@@ -47,7 +47,7 @@ const CancelTestTriggerRequest = {
         body: CancelTestTriggerRequestBody,
     },
     config: {
-        security: securityAccess.project([PrincipalType.USER], undefined, {
+        security: securityAccess.project([PrincipalType.USER, PrincipalType.SERVICE], undefined, {
             type: ProjectResourceType.BODY,
         }),
     },

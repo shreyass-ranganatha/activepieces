@@ -365,7 +365,7 @@ const DeleteAppConnectionRequest = {
 const GetOAuth2AuthorizationUrlRequest = {
     config: {
         security: securityAccess.publicPlatform(
-            [PrincipalType.USER],
+            [PrincipalType.USER, PrincipalType.SERVICE],
         ),
     },
     schema: {

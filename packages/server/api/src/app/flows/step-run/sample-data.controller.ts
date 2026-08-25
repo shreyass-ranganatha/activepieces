@@ -13,7 +13,9 @@ export const sampleDataController: FastifyPluginAsyncZod = async (fastify) => {
             projectId: request.projectId,
             flowVersionId: request.body.flowVersionId,
             stepNameToTest: request.body.stepName,
-            triggeredBy: request.principal.id,
+            // A SERVICE (API key) principal's id isn't a row in the user table, so it
+            // fails flow_run's triggeredBy FK — attribute only real user-triggered tests.
+            triggeredBy: request.principal.type === PrincipalType.USER ? request.principal.id : undefined,
         })
     })
 

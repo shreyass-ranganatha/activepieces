@@ -131,7 +131,7 @@ export const OPEN_SOURCE_PLAN: PlatformPlanWithOnlyLimits = {
     managePiecesEnabled: true,
     manageTemplatesEnabled: true,
     customAppearanceEnabled: true,
-    billedTeamProjectsLimit: 1,
+    billedTeamProjectsLimit: undefined,
     projectRolesEnabled: true,
     apiKeysEnabled: true,
     ssoEnabled: true,

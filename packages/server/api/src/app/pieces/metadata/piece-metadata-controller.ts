@@ -228,7 +228,7 @@ const OptionsPieceRequest = {
         body: PieceOptionRequest,
     },
     config: {
-        security: securityAccess.project([PrincipalType.USER], undefined, {
+        security: securityAccess.project([PrincipalType.USER, PrincipalType.SERVICE], undefined, {
             type: ProjectResourceType.BODY,
         }),
     },
