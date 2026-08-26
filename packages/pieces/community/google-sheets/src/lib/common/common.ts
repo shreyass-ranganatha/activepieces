@@ -310,7 +310,10 @@ export async function createGoogleClient(auth: GoogleSheetsAuthValue): Promise<O
 			subject: auth.props.userEmail,
 		});
 	}
-	const authClient = new OAuth2Client();
+	const authClient = new OAuth2Client({
+		clientId: auth.client_id,
+		clientSecret: auth.client_secret,
+	});
     authClient.setCredentials(auth);
 	return authClient;
 }

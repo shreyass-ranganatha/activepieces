@@ -1,4 +1,4 @@
-import { isNil, isObject } from '@activepieces/core-utils'
+import { formatPieceError, isNil, isObject } from '@activepieces/core-utils'
 import { DropdownState, ExecutePropsResult, InputPropertyMap, PiecePropertyMap, PropertyType, StaticPropsValue } from '@activepieces/pieces-framework'
 import {
     EngineGenericError,
@@ -82,7 +82,7 @@ async function executeProps(operation: ExecutePropsOptions): Promise<ExecuteProp
             options: {
                 disabled: true,
                 options: [],
-                placeholder: 'Throws an error, reconnect or refresh the page',
+                placeholder: formatPieceError(error).message,
             },
         }
     }

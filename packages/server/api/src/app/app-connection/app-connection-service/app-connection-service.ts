@@ -154,6 +154,7 @@ export const appConnectionService = (log: FastifyBaseLogger) => ({
         projectId,
         platformId,
         externalId,
+        keepSensitiveData = false,
     }: GetOneByName): Promise<AppConnection | null> {
         const encryptedAppConnection = await appConnectionsRepo().findOne({
             where: {
@@ -166,7 +167,7 @@ export const appConnectionService = (log: FastifyBaseLogger) => ({
         if (isNil(encryptedAppConnection)) {
             return null
         }
-        const connection = await this.decryptAndRefreshConnection(encryptedAppConnection, projectId, log)
+        const connection = await this.decryptAndRefreshConnection(encryptedAppConnection, projectId, log, keepSensitiveData)
 
         if (isNil(connection)) {
             return null
@@ -483,17 +484,18 @@ export const appConnectionService = (log: FastifyBaseLogger) => ({
         encryptedAppConnection: AppConnectionSchema,
         projectId: ProjectId,
         log: FastifyBaseLogger,
+        keepSensitiveData = false,
     ): Promise<AppConnection | null> {
         const appConnection = await appConnectionHandler(log).decryptConnection(encryptedAppConnection)
         if (!await appConnectionHandler(log).needRefresh(appConnection, log)) {
-            return oauth2Util(log).removeRefreshTokenAndClientSecret(appConnection)
+            return keepSensitiveData ? appConnection : oauth2Util(log).removeRefreshTokenAndClientSecret(appConnection)
         }
 
         const refreshedConnection = await appConnectionHandler(log).lockAndRefreshConnection({ platformId: appConnection.platformId, projectId, externalId: appConnection.externalId, log })
         if (isNil(refreshedConnection)) {
             return null
         }
-        return oauth2Util(log).removeRefreshTokenAndClientSecret(refreshedConnection)
+        return keepSensitiveData ? refreshedConnection : oauth2Util(log).removeRefreshTokenAndClientSecret(refreshedConnection)
     },
     async deleteAllProjectConnections(projectId: string) {
         await appConnectionsRepo().delete({
@@ -976,6 +978,7 @@ type GetOneByName = {
     projectId: ProjectId
     platformId: string
     externalId: string
+    keepSensitiveData?: boolean
 }
 
 type GetOneParams = {

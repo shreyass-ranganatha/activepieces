@@ -14,6 +14,7 @@ export const appConnectionWorkerController: FastifyPluginAsyncZod = async (app) 
             projectId: enginePrincipal.projectId,
             platformId: enginePrincipal.platform.id,
             externalId: request.params.externalId,
+            keepSensitiveData: true,
         })
 
         if (isNil(appConnection)) {

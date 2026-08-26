@@ -220,7 +220,9 @@ const readErrorName = (error: Record<string, unknown>): string | undefined => {
 const readErrorMessage = (error: Record<string, unknown>): string => {
     const messageString = readString(error, 'message')
     if (!isNil(messageString)) {
-        return messageString
+        const parsed = safeJsonParse(messageString)
+        const collected = isObjectRecord(parsed) ? collectMessage(parsed) : undefined
+        return collected ?? messageString
     }
     const stringified = String(error)
     if (stringified.length > 0 && stringified !== '[object Object]') {
