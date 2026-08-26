@@ -1435,6 +1435,9 @@
       "@activepieces/piece-vbout": [
         "packages/pieces/community/vbout/src/index.ts"
       ],
+      "@activepieces/piece-vecturai": [
+        "packages/pieces/community/vecturai/src/index.ts"
+      ],
       "@activepieces/piece-video-ai": [
         "packages/pieces/community/video-ai/src/index.ts"
       ],
