@@ -7,13 +7,13 @@ import {
 } from '@activepieces/pieces-common';
 
 export async function vecturaiApiCall<T extends HttpMessageBody>({
-  apiKey,
+  accessToken,
   method,
   path,
   body,
   queryParams,
 }: {
-  apiKey: string;
+  accessToken: string;
   method: HttpMethod;
   path: string;
   body?: unknown;
@@ -24,7 +24,7 @@ export async function vecturaiApiCall<T extends HttpMessageBody>({
     url: `${vecturaiApiBaseUrl}${path}`,
     authentication: {
       type: AuthenticationType.BEARER_TOKEN,
-      token: apiKey,
+      token: accessToken,
     },
     queryParams,
     body,
@@ -36,15 +36,15 @@ export const vecturaiCommon = {
     eventType,
     targetUrl,
     workspaceId,
-    apiKey,
+    accessToken,
   }: {
     eventType: string;
     targetUrl: string;
     workspaceId?: string;
-    apiKey: string;
+    accessToken: string;
   }): Promise<VecturaiWebhookSubscription> => {
     const response = await vecturaiApiCall<VecturaiWebhookSubscription>({
-      apiKey,
+      accessToken,
       method: HttpMethod.POST,
       path: '/api/v1/webhooks/subscriptions',
       body: {
@@ -58,10 +58,10 @@ export const vecturaiCommon = {
 
   unregisterWebhook: async (
     subscriptionId: string,
-    apiKey: string
+    accessToken: string
   ): Promise<void> => {
     await vecturaiApiCall({
-      apiKey,
+      accessToken,
       method: HttpMethod.DELETE,
       path: `/api/v1/webhooks/subscriptions/${subscriptionId}`,
     });

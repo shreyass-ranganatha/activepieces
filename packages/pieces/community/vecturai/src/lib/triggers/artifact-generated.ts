@@ -54,7 +54,7 @@ export const artifactGenerated = createTrigger({
       eventType: 'activity.artifact.generated',
       targetUrl: context.webhookUrl,
       workspaceId: context.propsValue.workspace_id,
-      apiKey: context.auth.secret_text,
+      accessToken: context.auth.access_token,
     });
     await context.store.put<{ subscriptionId: string }>(STORE_KEY, {
       subscriptionId: subscription.id,
@@ -67,7 +67,7 @@ export const artifactGenerated = createTrigger({
     if (stored) {
       await vecturaiCommon.unregisterWebhook(
         stored.subscriptionId,
-        context.auth.secret_text
+        context.auth.access_token
       );
     }
   },

@@ -10,25 +10,24 @@ import { threadCreated } from './lib/triggers/thread-created';
 import { artifactGenerated } from './lib/triggers/artifact-generated';
 
 export const vecturai = createPiece({
-  displayName: 'VecturAI',
-  description: 'Run VecturAI Orchestra agent graphs and manage workspaces and threads.',
-  minimumSupportedRelease: '0.36.1',
-  // logoUrl: 'https://cdn.activepieces.com/pieces/vecturai.png',
-  logoUrl: 'https://vecturai.com/vecturai.svg',
-  authors: ['vecturai'],
-  categories: [PieceCategory.ARTIFICIAL_INTELLIGENCE],
-  auth: vecturaiAuth,
-  actions: [
-    runOrchestraGraph,
-    createThread,
-    createWorkspace,
-    createCustomApiCallAction({
-      baseUrl: () => vecturaiApiBaseUrl,
-      auth: vecturaiAuth,
-      authMapping: async (auth) => ({
-        Authorization: `Bearer ${auth.secret_text}`,
-      }),
-    }),
-  ],
-  triggers: [workspaceCreated, threadCreated, artifactGenerated],
+    displayName: 'VecturAI',
+    description: 'Run VecturAI Orchestra agent graphs and manage workspaces and threads.',
+    minimumSupportedRelease: '0.36.1',
+    logoUrl: 'https://vecturai.com/vecturai.svg',
+    authors: ['vecturai'],
+    categories: [PieceCategory.ARTIFICIAL_INTELLIGENCE],
+    auth: vecturaiAuth,
+    actions: [
+        runOrchestraGraph,
+        createThread,
+        createWorkspace,
+        createCustomApiCallAction({
+            baseUrl: () => vecturaiApiBaseUrl,
+            auth: vecturaiAuth,
+            authMapping: async (auth) => ({
+                Authorization: `Bearer ${auth.access_token}`,
+            }),
+        }),
+    ],
+    triggers: [workspaceCreated, threadCreated, artifactGenerated],
 });

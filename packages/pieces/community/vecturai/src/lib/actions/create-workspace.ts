@@ -39,7 +39,7 @@ export const createWorkspace = createAction({
     const { name, description, is_default } = context.propsValue;
 
     const response = await vecturaiApiCall<VecturaiWorkspace>({
-      apiKey: context.auth.secret_text,
+      accessToken: context.auth.access_token,
       method: HttpMethod.POST,
       path: '/api/v1/workspaces/create',
       body: {

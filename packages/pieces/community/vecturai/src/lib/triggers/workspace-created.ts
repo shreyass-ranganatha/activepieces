@@ -43,7 +43,7 @@ export const workspaceCreated = createTrigger({
     const subscription = await vecturaiCommon.registerWebhook({
       eventType: 'workspace.workspace.created',
       targetUrl: context.webhookUrl,
-      apiKey: context.auth.secret_text,
+      accessToken: context.auth.access_token,
     });
     await context.store.put<{ subscriptionId: string }>(STORE_KEY, {
       subscriptionId: subscription.id,
@@ -56,7 +56,7 @@ export const workspaceCreated = createTrigger({
     if (stored) {
       await vecturaiCommon.unregisterWebhook(
         stored.subscriptionId,
-        context.auth.secret_text
+        context.auth.access_token
       );
     }
   },

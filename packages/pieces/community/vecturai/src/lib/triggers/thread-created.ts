@@ -51,7 +51,7 @@ export const threadCreated = createTrigger({
             eventType: 'activity.thread.created',
             targetUrl: context.webhookUrl,
             workspaceId: context.propsValue.workspace_id,
-            apiKey: context.auth.secret_text,
+            accessToken: context.auth.access_token,
         });
         await context.store.put<{ subscriptionId: string }>(STORE_KEY, {
             subscriptionId: subscription.id,
@@ -64,7 +64,7 @@ export const threadCreated = createTrigger({
         if (stored) {
             await vecturaiCommon.unregisterWebhook(
                 stored.subscriptionId,
-                context.auth.secret_text
+                context.auth.access_token
             );
         }
     },

@@ -70,7 +70,7 @@ export const createThread = createAction({
     }
 
     const response = await vecturaiApiCall<VecturaiThread>({
-      apiKey: context.auth.secret_text,
+      accessToken: context.auth.access_token,
       method: HttpMethod.POST,
       path: '/threads',
       body,

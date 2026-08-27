@@ -22,6 +22,7 @@
     "AP_QUEUE_MODE",
     "AP_ENCRYPTION_KEY",
     "AP_DEV_PIECES",
+    "AP_SSRF_ALLOW_LIST",
     "LOG_FILE",
     "LOG_LEVEL",
     "LOG_PRETTY",

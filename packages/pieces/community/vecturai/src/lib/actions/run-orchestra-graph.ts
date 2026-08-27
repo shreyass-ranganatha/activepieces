@@ -51,12 +51,12 @@ export const runOrchestraGraph = createAction({
   async run(context) {
     const { workspace_id, thread_id, message, assistant_id } =
       context.propsValue;
-    const apiKey = context.auth.secret_text;
+    const accessToken = context.auth.access_token;
 
     let resolvedThreadId = thread_id;
     if (!resolvedThreadId) {
       const threadResponse = await vecturaiApiCall<VecturaiThread>({
-        apiKey,
+        accessToken,
         method: HttpMethod.POST,
         path: '/threads',
         body: {
@@ -67,7 +67,7 @@ export const runOrchestraGraph = createAction({
     }
 
     const createResponse = await vecturaiApiCall<VecturaiRun>({
-      apiKey,
+      accessToken,
       method: HttpMethod.POST,
       path: `/threads/${resolvedThreadId}/runs`,
       body: {
@@ -92,7 +92,7 @@ export const runOrchestraGraph = createAction({
       }
       await sleep(POLL_INTERVAL_MS);
       const pollResponse = await vecturaiApiCall<VecturaiRun>({
-        apiKey,
+        accessToken,
         method: HttpMethod.GET,
         path: `/threads/${resolvedThreadId}/runs/${runId}`,
       });
