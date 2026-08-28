@@ -169,6 +169,8 @@ const systemPropValidators: {
     [AppSystemProp.OPENROUTER_PROVISION_KEY]: stringValidator,
     [AppSystemProp.OPENAI_API_KEY]: stringValidator,
     [AppSystemProp.SCIM_DEFAULT_PROJECT_ROLE]: enumValidator(Object.values(DefaultProjectRole)),
+    [AppSystemProp.BOOTSTRAP_ADMIN_EMAIL]: (value: string) => value.includes('@') ? true : 'Value must be a valid email address',
+    [AppSystemProp.BOOTSTRAP_ADMIN_PASSWORD]: stringValidator,
 
     // AppSystemProp
     // Cloud
