@@ -2,7 +2,7 @@ import { createCustomApiCallAction } from '@activepieces/pieces-common';
 import { createPiece, PieceCategory } from '@activepieces/pieces-framework';
 import { vecturaiAuth } from './lib/auth';
 import { vecturaiApiBaseUrl } from './lib/common/client';
-import { runOrchestraGraph } from './lib/actions/run-orchestra-graph';
+import { createAThreadRun } from './lib/actions/run-orchestra-graph';
 import { createThread } from './lib/actions/create-thread';
 import { createWorkspace } from './lib/actions/create-workspace';
 import { workspaceCreated } from './lib/triggers/workspace-created';
@@ -18,7 +18,7 @@ export const vecturai = createPiece({
     categories: [PieceCategory.ARTIFICIAL_INTELLIGENCE],
     auth: vecturaiAuth,
     actions: [
-        runOrchestraGraph,
+        createAThreadRun,
         createThread,
         createWorkspace,
         createCustomApiCallAction({

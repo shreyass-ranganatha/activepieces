@@ -75,7 +75,7 @@ COPY . .
 # transitively via api's package.json (salesforce/google-sheets/vecturai are only surfaced
 # through AP_DEV_PIECES at runtime — see the prune step below and .env.activepieces.prod).
 RUN npx turbo run build --filter=web --filter=@activepieces/engine --filter=api --filter=worker \
-    --filter=@activepieces/piece-salesforce --filter=@activepieces/piece-google-sheets --filter=@activepieces/piece-vecturai
+    --filter=@activepieces/piece-salesforce --filter=@activepieces/piece-google-sheets --filter=@activepieces/piece-vecturai --filter=@activepieces/piece-microsoft-outlook --filter=@activepieces/piece-hubspot
 
 # The web build emits hidden source maps (vite build.sourcemap='hidden') used to
 # symbolicate production stack traces in Sentry/BetterStack error tracking. Upload
@@ -93,11 +93,11 @@ RUN node -e "\
 
 # Remove workspaces not needed at runtime: pieces except the 4 the api imports
 # (slack/square/facebook-leads/intercom, statically imported by app-event-routing.module.ts)
-# plus salesforce/google-sheets/vecturai, which app.ts surfaces via AP_DEV_PIECES instead —
-# see .env.activepieces.prod. Also drops web/cli/tests-e2e/embed-sdk whose deps (react &
-# friends) would otherwise land in the runtime node_modules. dist/packages/web is already
-# built and kept. Then drop the removed entries from the root workspaces list and
-# regenerate bun.lock.
+# plus salesforce/google-sheets/vecturai/microsoft-outlook, which app.ts surfaces via
+# AP_DEV_PIECES instead — see .env.activepieces.prod. Also drops web/cli/tests-e2e/embed-sdk
+# whose deps (react & friends) would otherwise land in the runtime node_modules.
+# dist/packages/web is already built and kept. Then drop the removed entries from the root
+# workspaces list and regenerate bun.lock.
 RUN rm -rf packages/pieces/core packages/pieces/custom \
       packages/web packages/cli packages/tests-e2e packages/ee && \
     find packages/pieces/community -mindepth 1 -maxdepth 1 -type d \
@@ -108,6 +108,7 @@ RUN rm -rf packages/pieces/core packages/pieces/custom \
       ! -name salesforce \
       ! -name google-sheets \
       ! -name vecturai \
+      ! -name microsoft-outlook \
       -exec rm -rf {} + && \
     node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json','utf8'));p.workspaces=p.workspaces.filter(w=>fs.existsSync(w.replace('/*','')));fs.writeFileSync('package.json',JSON.stringify(p,null,2))" && \
     rm -f bun.lock && bun install

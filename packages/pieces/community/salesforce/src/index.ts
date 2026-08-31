@@ -20,6 +20,7 @@ import { createRecord } from './lib/action/create-record';
 import { createTask } from './lib/action/create-task';
 import { deleteOpportunity } from './lib/action/delete-opportunity';
 import { deleteRecord } from './lib/action/delete-record';
+import { downloadFile } from './lib/action/download-file';
 import { findChildRecords } from './lib/action/find-child-records';
 import { findRecord } from './lib/action/find-record';
 import { findRecordsByQuery } from './lib/action/find-records-by-query';
@@ -94,6 +95,7 @@ export const salesforce = createPiece({
 		createTask,
 		deleteOpportunity,
 		deleteRecord,
+		downloadFile,
 		exportReport,
 		findChildRecords,
 		findRecord,

@@ -11,6 +11,8 @@
   "Existing conversation thread to continue. Leave blank to start a new conversation (a new thread is created automatically).": "Existing conversation thread to continue. Leave blank to start a new conversation (a new thread is created automatically).",
   "Message": "Message",
   "The human message to send to the assistant.": "The human message to send to the assistant.",
+  "File Attachment": "File Attachment",
+  "Optional file to send along with the message. Spreadsheets (.xlsx/.csv), Word documents (.docx), PowerPoint (.pptx), plain text, and JSON are read and given to the assistant as text; PDFs and images are sent natively for the assistant to read directly.": "Optional file to send along with the message. Spreadsheets (.xlsx/.csv), Word documents (.docx), PowerPoint (.pptx), plain text, and JSON are read and given to the assistant as text; PDFs and images are sent natively for the assistant to read directly.",
   "Assistant ID": "Assistant ID",
   "The assistant/graph to run.": "The assistant/graph to run.",
   "Create Thread": "Create Thread",
