@@ -75,7 +75,7 @@ COPY . .
 # transitively via api's package.json (salesforce/google-sheets/vecturai are only surfaced
 # through AP_DEV_PIECES at runtime — see the prune step below and .env.activepieces.prod).
 RUN npx turbo run build --filter=web --filter=@activepieces/engine --filter=api --filter=worker \
-    --filter=@activepieces/piece-salesforce --filter=@activepieces/piece-google-sheets --filter=@activepieces/piece-vecturai --filter=@activepieces/piece-microsoft-outlook --filter=@activepieces/piece-hubspot
+    --filter=@activepieces/piece-salesforce --filter=@activepieces/piece-google-sheets --filter=@activepieces/piece-vecturai --filter=@activepieces/piece-microsoft-outlook --filter=@activepieces/piece-hubspot --filter=@activepieces/piece-gmail
 
 # The web build emits hidden source maps (vite build.sourcemap='hidden') used to
 # symbolicate production stack traces in Sentry/BetterStack error tracking. Upload
