@@ -109,6 +109,7 @@ RUN rm -rf packages/pieces/core packages/pieces/custom \
       ! -name google-sheets \
       ! -name vecturai \
       ! -name microsoft-outlook \
+      ! -name gmail \
       -exec rm -rf {} + && \
     node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json','utf8'));p.workspaces=p.workspaces.filter(w=>fs.existsSync(w.replace('/*','')));fs.writeFileSync('package.json',JSON.stringify(p,null,2))" && \
     rm -f bun.lock && bun install
