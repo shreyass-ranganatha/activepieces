@@ -14,7 +14,15 @@ ENV LANG=C.UTF-8 \
 # node base image wipes /var/cache/apt anyway, and a persisted /var/lib/apt/lists goes stale
 # against rotated bullseye-security packages, failing the build with hash/size fetch errors.
 # libcap2 is isolate's runtime lib (the isolate binaries ship prebuilt in api assets).
-RUN apt-get update && \
+# bullseye is past standard security support: deb.debian.org/debian-security now serves a
+# Packages index whose entries 404 against the live pool (packages already pruned upstream).
+# Switch to the snapshot.debian.org mirrors the base image ships pre-commented in
+# /etc/apt/sources.list — a frozen, internally-consistent snapshot — and disable the
+# Valid-Until check, since a frozen snapshot's Release file necessarily goes "expired" over time.
+RUN sed -i -e '/^deb http:\/\/deb\.debian\.org/d' \
+        -e 's/^# deb http:\/\/snapshot\.debian\.org/deb http:\/\/snapshot.debian.org/' \
+        /etc/apt/sources.list && \
+    apt-get update -o Acquire::Check-Valid-Until=false && \
     apt-get install -y --no-install-recommends \
         openssh-client \
         python3 \
