@@ -5,6 +5,7 @@ import {
   HttpMethod,
   HttpResponse,
 } from '@activepieces/pieces-common';
+import { ApFile } from '@activepieces/pieces-framework';
 
 export async function vecturaiApiCall<T extends HttpMessageBody>({
   accessToken,
@@ -66,7 +67,137 @@ export const vecturaiCommon = {
       path: `/api/v1/webhooks/subscriptions/${subscriptionId}`,
     });
   },
+
+  runThreadAndAwait: async ({
+    accessToken,
+    threadId,
+    message,
+    file,
+    assistantId,
+  }: {
+    accessToken: string;
+    threadId: string;
+    message: string;
+    file?: ApFile;
+    assistantId?: string;
+  }): Promise<{
+    run_id: string;
+    status: string;
+    run_output: Record<string, unknown> | null;
+    final_message: unknown;
+  }> => {
+    const content: Record<string, unknown>[] = [{ type: 'text', text: message }];
+    if (file) {
+      content.push({
+        type: 'file',
+        mime_type: resolveMimeType(file.extension),
+        base64: file.base64,
+        metadata: { filename: file.filename },
+      });
+    }
+
+    const createResponse = await vecturaiApiCall<VecturaiRun>({
+      accessToken,
+      method: HttpMethod.POST,
+      path: `/threads/${threadId}/runs`,
+      body: {
+        assistant_id: assistantId || 'orchestra',
+        input: {
+          messages: [{ role: 'user', content }],
+        },
+      },
+    });
+
+    const runId = createResponse.body.run_id;
+    let run = createResponse.body;
+    const deadline = Date.now() + MAX_WAIT_MS;
+
+    while (!TERMINAL_STATUSES.has(run.status)) {
+      if (Date.now() >= deadline) {
+        throw new Error(
+          `VecturAI run ${runId} did not reach a terminal status within ${MAX_WAIT_MS / 1000
+          }s (last status: "${run.status}").`
+        );
+      }
+      await sleep(POLL_INTERVAL_MS);
+      const pollResponse = await vecturaiApiCall<VecturaiRun>({
+        accessToken,
+        method: HttpMethod.GET,
+        path: `/threads/${threadId}/runs/${runId}`,
+      });
+      run = pollResponse.body;
+    }
+
+    if (FAILURE_STATUSES.has(run.status)) {
+      throw new Error(
+        run.error_message ||
+        `VecturAI run ${runId} ended with status "${run.status}".`
+      );
+    }
+
+    return {
+      run_id: runId,
+      status: run.status,
+      run_output: run.output,
+      final_message: extractFinalMessage(run.output),
+    };
+  },
 };
+
+const POLL_INTERVAL_MS = 2000;
+const MAX_WAIT_MS = 570_000;
+const TERMINAL_STATUSES = new Set(['success', 'error', 'timeout', 'interrupted']);
+const FAILURE_STATUSES = new Set(['error', 'timeout']);
+
+const EXTENSION_MIME_MAP: Record<string, string> = {
+  xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  xls: 'application/vnd.ms-excel',
+  csv: 'text/csv',
+  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  txt: 'text/plain',
+  json: 'application/json',
+  pdf: 'application/pdf',
+};
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function resolveMimeType(extension: string | undefined): string {
+  if (!extension) {
+    return 'application/octet-stream';
+  }
+  return EXTENSION_MIME_MAP[extension.toLowerCase()] ?? 'application/octet-stream';
+}
+
+function extractFinalMessage(runOutput: unknown): unknown {
+  if (typeof runOutput !== 'object' || runOutput === null) {
+    return null;
+  }
+  const messages = (runOutput as Record<string, unknown>)['messages'];
+  if (!Array.isArray(messages)) {
+    return null;
+  }
+  for (let i = messages.length - 1; i >= 0; i--) {
+    const message = messages[i];
+    if (typeof message !== 'object' || message === null) {
+      continue;
+    }
+    const record = message as Record<string, unknown>;
+    const role = record['role'];
+    const type = record['type'];
+    const isAssistantMessage =
+      role === 'assistant' ||
+      role === 'ai' ||
+      type === 'assistant' ||
+      type === 'ai';
+    if (isAssistantMessage) {
+      return record['content'] ?? null;
+    }
+  }
+  return null;
+}
 
 const DEFAULT_VECTURAI_API_BASE_URL = 'http://vecturai:8000';
 
@@ -81,6 +212,8 @@ export type VecturaiThread = {
   created_at: string;
   updated_at: string;
 };
+
+export type VecturaiFindOrCreateThreadResponse = VecturaiThread & { created: boolean };
 
 export type VecturaiWorkspace = {
   id: string;

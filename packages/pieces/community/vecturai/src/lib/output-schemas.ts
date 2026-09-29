@@ -23,6 +23,17 @@ export const runOrchestraGraphActionOutputSchema: OutputSchema = {
   ],
 };
 
+export const runTaskThreadActionOutputSchema: OutputSchema = {
+  fields: [
+    { key: 'thread_id', label: 'Thread ID' },
+    { key: 'created', label: 'Thread Created', format: 'boolean' },
+    { key: 'run_id', label: 'Run ID' },
+    { key: 'status', label: 'Status' },
+    { key: 'final_message', label: 'Final Message' },
+    { key: 'run_output', label: 'Full Run Output' },
+  ],
+};
+
 export const createThreadActionOutputSchema: OutputSchema = {
   fields: [
     { key: 'thread_id', label: 'Thread ID' },

@@ -5,6 +5,7 @@ import { vecturaiApiBaseUrl } from './lib/common/client';
 import { createAThreadRun } from './lib/actions/run-orchestra-graph';
 import { createThread } from './lib/actions/create-thread';
 import { createWorkspace } from './lib/actions/create-workspace';
+import { runTaskThread } from './lib/actions/run-task-thread';
 import { workspaceCreated } from './lib/triggers/workspace-created';
 import { threadCreated } from './lib/triggers/thread-created';
 import { artifactGenerated } from './lib/triggers/artifact-generated';
@@ -21,6 +22,7 @@ export const vecturai = createPiece({
         createAThreadRun,
         createThread,
         createWorkspace,
+        runTaskThread,
         createCustomApiCallAction({
             baseUrl: () => vecturaiApiBaseUrl,
             auth: vecturaiAuth,

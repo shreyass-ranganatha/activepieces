@@ -39,6 +39,7 @@ import { newContact } from './lib/trigger/new-contact';
 import { newFieldHistoryEvent } from './lib/trigger/new-field-history-event';
 import { newLead } from './lib/trigger/new-lead';
 import { newOrUpdatedRecord } from './lib/trigger/new-updated-record';
+import { newOpportunityAttachment } from './lib/trigger/new-opportunity-attachment';
 import { newOutboundMessage } from './lib/trigger/new-outbound-message';
 import { newRecord } from './lib/trigger/new-record';
 import { newUpdatedFile } from './lib/trigger/new-updated-file';
@@ -122,6 +123,7 @@ export const salesforce = createPiece({
 		newContact,
 		newFieldHistoryEvent,
 		newLead,
+		newOpportunityAttachment,
 		newOrUpdatedRecord,
 		newOutboundMessage,
 		newRecord,

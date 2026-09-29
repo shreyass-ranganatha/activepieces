@@ -1,13 +1,8 @@
 import { createAction, Property } from '@activepieces/pieces-framework';
 import { HttpMethod } from '@activepieces/pieces-common';
 import { vecturaiAuth } from '../auth';
-import { vecturaiApiCall, VecturaiRun, VecturaiThread } from '../common/client';
+import { vecturaiApiCall, vecturaiCommon, VecturaiThread } from '../common/client';
 import { runOrchestraGraphActionOutputSchema } from '../output-schemas';
-
-const POLL_INTERVAL_MS = 2000;
-const MAX_WAIT_MS = 570_000;
-const TERMINAL_STATUSES = new Set(['success', 'error', 'timeout', 'interrupted']);
-const FAILURE_STATUSES = new Set(['error', 'timeout']);
 
 export const createAThreadRun = createAction({
     auth: vecturaiAuth,
@@ -72,111 +67,14 @@ export const createAThreadRun = createAction({
             resolvedThreadId = threadResponse.body.thread_id;
         }
 
-        const content: Record<string, unknown>[] = [{ type: 'text', text: message }];
-        if (file) {
-            content.push({
-                type: 'file',
-                mime_type: resolveMimeType(file.extension),
-                base64: file.base64,
-                metadata: { filename: file.filename },
-            });
-        }
-
-        const createResponse = await vecturaiApiCall<VecturaiRun>({
+        const runResult = await vecturaiCommon.runThreadAndAwait({
             accessToken,
-            method: HttpMethod.POST,
-            path: `/threads/${resolvedThreadId}/runs`,
-            body: {
-                assistant_id: assistant_id || 'orchestra',
-                input: {
-                    messages: [{ role: 'user', content }],
-                },
-            },
+            threadId: resolvedThreadId,
+            message,
+            file,
+            assistantId: assistant_id,
         });
 
-        const runId = createResponse.body.run_id;
-        let run = createResponse.body;
-        const deadline = Date.now() + MAX_WAIT_MS;
-
-        while (!TERMINAL_STATUSES.has(run.status)) {
-            if (Date.now() >= deadline) {
-                throw new Error(
-                    `VecturAI run ${runId} did not reach a terminal status within ${MAX_WAIT_MS / 1000
-                    }s (last status: "${run.status}").`
-                );
-            }
-            await sleep(POLL_INTERVAL_MS);
-            const pollResponse = await vecturaiApiCall<VecturaiRun>({
-                accessToken,
-                method: HttpMethod.GET,
-                path: `/threads/${resolvedThreadId}/runs/${runId}`,
-            });
-            run = pollResponse.body;
-        }
-
-        if (FAILURE_STATUSES.has(run.status)) {
-            throw new Error(
-                run.error_message ||
-                `VecturAI run ${runId} ended with status "${run.status}".`
-            );
-        }
-
-        return {
-            thread_id: resolvedThreadId,
-            run_id: runId,
-            status: run.status,
-            run_output: run.output,
-            final_message: extractFinalMessage(run.output),
-        };
+        return { thread_id: resolvedThreadId, ...runResult };
     },
 });
-
-function sleep(ms: number): Promise<void> {
-    return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
-const EXTENSION_MIME_MAP: Record<string, string> = {
-    xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-    xls: 'application/vnd.ms-excel',
-    csv: 'text/csv',
-    docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-    pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
-    txt: 'text/plain',
-    json: 'application/json',
-    pdf: 'application/pdf',
-};
-
-function resolveMimeType(extension: string | undefined): string {
-    if (!extension) {
-        return 'application/octet-stream';
-    }
-    return EXTENSION_MIME_MAP[extension.toLowerCase()] ?? 'application/octet-stream';
-}
-
-function extractFinalMessage(runOutput: unknown): unknown {
-    if (typeof runOutput !== 'object' || runOutput === null) {
-        return null;
-    }
-    const messages = (runOutput as Record<string, unknown>)['messages'];
-    if (!Array.isArray(messages)) {
-        return null;
-    }
-    for (let i = messages.length - 1; i >= 0; i--) {
-        const message = messages[i];
-        if (typeof message !== 'object' || message === null) {
-            continue;
-        }
-        const record = message as Record<string, unknown>;
-        const role = record['role'];
-        const type = record['type'];
-        const isAssistantMessage =
-            role === 'assistant' ||
-            role === 'ai' ||
-            type === 'assistant' ||
-            type === 'ai';
-        if (isAssistantMessage) {
-            return record['content'] ?? null;
-        }
-    }
-    return null;
-}
