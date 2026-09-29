@@ -6,6 +6,7 @@ import {
     vecturaiCommon,
     VecturaiFindOrCreateThreadResponse,
 } from '../common/client';
+import { workspaceIdDropdown } from '../common/props';
 import { runTaskThreadActionOutputSchema } from '../output-schemas';
 
 export const runTaskThread = createAction({
@@ -23,10 +24,8 @@ export const runTaskThread = createAction({
     },
     outputSchema: runTaskThreadActionOutputSchema,
     props: {
-        workspace_id: Property.ShortText({
-            displayName: 'Workspace ID',
+        workspace_id: workspaceIdDropdown({
             description: 'Workspace to scope/create this thread in. Leave blank for no workspace scope.',
-            required: false,
         }),
         match_key: Property.ShortText({
             displayName: 'Match Metadata Key',

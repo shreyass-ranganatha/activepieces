@@ -68,6 +68,31 @@ export const vecturaiCommon = {
     });
   },
 
+  listWorkspaces: async (accessToken: string): Promise<VecturaiWorkspace[]> => {
+    const workspaces: VecturaiWorkspace[] = [];
+    const size = 100;
+    let page = 1;
+
+    while (true) {
+      const response = await vecturaiApiCall<VecturaiWorkspacesSummaryResponse>({
+        accessToken,
+        method: HttpMethod.GET,
+        path: '/api/v1/workspaces/summary',
+        queryParams: { page: String(page), size: String(size) },
+      });
+      workspaces.push(...response.body.workspaces);
+      if (
+        response.body.workspaces.length < size ||
+        workspaces.length >= response.body.total
+      ) {
+        break;
+      }
+      page += 1;
+    }
+
+    return workspaces;
+  },
+
   runThreadAndAwait: async ({
     accessToken,
     threadId,
@@ -231,6 +256,13 @@ export type VecturaiWorkspace = {
   shareable_domains: string[];
   is_bot_integration: boolean;
   metadata_json: Record<string, unknown>;
+};
+
+export type VecturaiWorkspacesSummaryResponse = {
+  workspaces: VecturaiWorkspace[];
+  total: number;
+  page: number;
+  size: number;
 };
 
 export type VecturaiWebhookSubscription = {

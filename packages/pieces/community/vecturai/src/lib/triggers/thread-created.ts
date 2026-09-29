@@ -1,6 +1,7 @@
-import { createTrigger, Property, TriggerStrategy } from '@activepieces/pieces-framework';
+import { createTrigger, TriggerStrategy } from '@activepieces/pieces-framework';
 import { vecturaiAuth } from '../auth';
 import { vecturaiCommon } from '../common/client';
+import { workspaceIdDropdown } from '../common/props';
 import { threadCreatedTriggerOutputSchema } from '../output-schemas';
 
 const STORE_KEY = 'vecturai_thread_created_subscription';
@@ -36,11 +37,9 @@ export const threadCreated = createTrigger({
             'Fires once per thread created, including forks of an existing thread (event_type activity.thread.created). attributes.target_resource_name only carries a value when the thread was given an explicit name at creation, and workspace_id can be null for a workspace-less thread.',
     },
     props: {
-        workspace_id: Property.ShortText({
-            displayName: 'Workspace ID',
+        workspace_id: workspaceIdDropdown({
             description:
                 'Only fire for threads in this workspace. Leave blank to fire for threads in any workspace.',
-            required: false,
         }),
     },
     sampleData: sampleEvent,

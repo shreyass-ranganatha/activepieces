@@ -1,6 +1,7 @@
-import { createTrigger, Property, TriggerStrategy } from '@activepieces/pieces-framework';
+import { createTrigger, TriggerStrategy } from '@activepieces/pieces-framework';
 import { vecturaiAuth } from '../auth';
 import { vecturaiCommon } from '../common/client';
+import { workspaceIdDropdown } from '../common/props';
 import { artifactGeneratedTriggerOutputSchema } from '../output-schemas';
 
 const STORE_KEY = 'vecturai_artifact_generated_subscription';
@@ -39,11 +40,9 @@ export const artifactGenerated = createTrigger({
       'Fires as soon as an artifact begins streaming out of a run (event_type activity.artifact.generated), before it is durably saved. The payload only carries the artifact id (resource_id) and title (attributes.title) - it never carries the artifact content, so do not use this trigger as a source of artifact body text.',
   },
   props: {
-    workspace_id: Property.ShortText({
-      displayName: 'Workspace ID',
+    workspace_id: workspaceIdDropdown({
       description:
         'Only fire for artifacts generated in this workspace. Leave blank to fire for artifacts in any workspace.',
-      required: false,
     }),
   },
   sampleData: sampleEvent,

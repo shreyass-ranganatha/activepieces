@@ -2,6 +2,7 @@ import { createAction, Property } from '@activepieces/pieces-framework';
 import { HttpMethod } from '@activepieces/pieces-common';
 import { vecturaiAuth } from '../auth';
 import { vecturaiApiCall, vecturaiCommon, VecturaiThread } from '../common/client';
+import { workspaceIdDropdown } from '../common/props';
 import { runOrchestraGraphActionOutputSchema } from '../output-schemas';
 
 export const createAThreadRun = createAction({
@@ -19,11 +20,9 @@ export const createAThreadRun = createAction({
     },
     outputSchema: runOrchestraGraphActionOutputSchema,
     props: {
-        workspace_id: Property.ShortText({
-            displayName: 'Workspace ID',
+        workspace_id: workspaceIdDropdown({
             description:
                 'Workspace to scope this run to. Leave blank to use no workspace scope.',
-            required: false,
         }),
         thread_id: Property.ShortText({
             displayName: 'Thread ID',

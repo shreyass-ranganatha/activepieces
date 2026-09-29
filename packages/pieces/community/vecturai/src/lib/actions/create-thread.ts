@@ -2,6 +2,7 @@ import { createAction, Property } from '@activepieces/pieces-framework';
 import { HttpMethod } from '@activepieces/pieces-common';
 import { vecturaiAuth } from '../auth';
 import { vecturaiApiCall, VecturaiThread } from '../common/client';
+import { workspaceIdDropdown } from '../common/props';
 import { createThreadActionOutputSchema } from '../output-schemas';
 
 export const createThread = createAction({
@@ -18,10 +19,8 @@ export const createThread = createAction({
     },
     outputSchema: createThreadActionOutputSchema,
     props: {
-        workspace_id: Property.ShortText({
-            displayName: 'Workspace ID',
+        workspace_id: workspaceIdDropdown({
             description: 'Workspace to associate this thread with. Leave blank for no workspace.',
-            required: false,
         }),
         thread_name: Property.ShortText({
             displayName: 'Thread Name',
